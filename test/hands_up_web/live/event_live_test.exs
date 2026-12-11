@@ -10,11 +10,17 @@ defmodule HandsUpWeb.EventLiveTest do
     %{event: event}
   end
 
-  test "shows the title and the join code", %{conn: conn, event: event} do
+  test "shows the event, audience empty states, and a link to the presenter", %{
+    conn: conn,
+    event: event
+  } do
     {:ok, view, _html} = live(conn, ~p"/e/#{event.code}")
 
     assert has_element?(view, "#event-title", "Intro to LiveView")
     assert has_element?(view, "#event-code", display_code(event.code))
+    assert has_element?(view, "#event-questions-empty", "No questions yet")
+    assert has_element?(view, "#event-poll-empty", "No active poll")
+    assert has_element?(view, ~s(#presenter-link[href="/e/#{event.code}/present"]))
   end
 
   test "is reachable with a lowercase code", %{conn: conn, event: event} do

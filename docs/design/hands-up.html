@@ -1,0 +1,1182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="tidewave:canvas:version" content="1">
+  <title>Hands Up · Audience and presenter concepts</title>
+  <script src="https://tidewave.ai/tc/canvas.js"></script>
+  <style>
+    :root {
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+
+    body { margin: 0; }
+    design-document { --design-background-override: #171820; --design-color-override: #f5f2fa; }
+    design-document design-round > design-options { display: flex; flex-direction: column; gap: 64px; }
+    design-document design-option > design-header { font-size: 22px; margin-bottom: 14px; }
+    design-document design-option > design-note { font-size: 17px; max-width: 1280px; margin-top: 17px; }
+    .canvas-links { display: inline-flex; flex-wrap: wrap; gap: 8px 18px; margin-left: 12px; }
+    .chosen-direction {
+      margin-inline-start: 10px;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: #ccbaff;
+      color: #24173e;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .pair {
+      display: grid;
+      grid-template-columns: 390px 1920px;
+      gap: 44px;
+      width: 2354px;
+      height: 1120px;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-synthesis: none;
+    }
+
+    .pair *, .pair *::before, .pair *::after { box-sizing: border-box; }
+    .pair :is(h1, h2, h3, p, ol, ul, figure) { margin: 0; }
+    .pair :is(ol, ul) { list-style: none; padding: 0; }
+    .pair button, .pair input, .pair textarea { color: inherit; font: inherit; }
+    .pair button { cursor: pointer; }
+    .pair button, .pair input, .pair textarea { transition: background-color .15s, border-color .15s; }
+    .pair button:focus-visible, .pair input:focus-visible, .pair textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .frame-caption {
+      height: 40px;
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      color: #e7e1ee;
+      font-size: 17px;
+      font-weight: 650;
+    }
+
+    .frame-caption small { color: #bbb4c6; font: 500 15px/1.5 var(--mono); }
+
+    .after-hours {
+      --bg: #12101a;
+      --surface: #1d192a;
+      --subtle: #252035;
+      --line: #3a314d;
+      --ink: #faf7ff;
+      --muted: #bdb2ce;
+      --accent: #ccbaff;
+      --on-accent: #24173e;
+    }
+
+    .signal {
+      --bg: #101916;
+      --surface: #192621;
+      --subtle: #21332b;
+      --line: #3b5146;
+      --ink: #f4fbf5;
+      --muted: #b7cbbf;
+      --accent: #c3f778;
+      --on-accent: #192514;
+    }
+
+    .paper {
+      --bg: #211918;
+      --surface: #2c211f;
+      --subtle: #382824;
+      --line: #59413a;
+      --ink: #fff2e6;
+      --muted: #d4b8ad;
+      --accent: #ffae93;
+      --on-accent: #371c17;
+    }
+
+    .glyph {
+      width: 1.2em;
+      height: 1.2em;
+      flex: none;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .095em;
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .48em;
+      font-weight: 800;
+      letter-spacing: -.045em;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      display: inline-grid;
+      grid-template-columns: repeat(3, .15em);
+      align-items: end;
+      gap: .11em;
+      height: .86em;
+      color: var(--accent);
+      transform: rotate(-15deg);
+    }
+
+    .brand-mark span { height: .54em; border-radius: 1em; background: currentColor; }
+    .brand-mark span:nth-child(2) { height: .83em; }
+    .brand-mark span:nth-child(3) { height: .68em; }
+
+    .live, .online { display: inline-flex; align-items: center; gap: .55em; white-space: nowrap; }
+    .live::before, .online::before {
+      content: "";
+      width: .57em;
+      height: .57em;
+      flex: none;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .phone {
+      position: relative;
+      display: grid;
+      grid-template-rows: 63px minmax(0, 1fr) auto;
+      width: 390px;
+      height: 844px;
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--bg);
+      border-radius: 23px;
+      box-shadow: inset 0 0 0 1px var(--line);
+      color-scheme: dark;
+    }
+
+    .phone-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .phone .brand { font-size: 20px; }
+    .phone-bar .live {
+      padding: 5px 9px;
+      background: var(--subtle);
+      border-radius: 99px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .phone-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 23px 20px 20px; }
+    .phone-event { margin-bottom: 23px; }
+    .phone-event h1 { margin-top: 7px; font-size: 39px; line-height: .99; letter-spacing: -.06em; }
+    .phone-title { font-size: 19px; line-height: 1.25; letter-spacing: -.035em; }
+    .phone-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+    .phone-section-head small { color: var(--muted); font-size: 12px; }
+    .phone-questions { display: grid; gap: 6px; }
+    .phone-question {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 5px 5px 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+    }
+
+    .phone-question p { font-size: 14px; line-height: 1.27; font-weight: 600; overflow-wrap: anywhere; }
+    .phone .vote {
+      min-width: 52px;
+      min-height: 44px;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 6px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: var(--subtle);
+      color: var(--accent);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 750;
+    }
+
+    .phone .vote:hover, .phone .choice:hover { border-color: var(--accent); }
+    .phone .vote[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+    .phone .vote .glyph { width: 14px; height: 14px; }
+
+    .phone-poll {
+      margin-top: 19px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+    }
+
+    .phone-poll .label { color: var(--accent); }
+    .poll-meta { display: flex; justify-content: space-between; align-items: center; min-height: 16px; gap: 10px; }
+    .poll-feedback { color: var(--muted); font-size: 12px; }
+    .phone-poll h2 { margin: 5px 0 9px; font-size: 17px; line-height: 1.2; letter-spacing: -.025em; }
+    .poll-choices { display: grid; gap: 5px; }
+
+    .phone .choice {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--bg);
+      text-align: left;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .phone .choice[aria-pressed="true"] { border-color: var(--accent); background: var(--subtle); }
+    .choice-mark {
+      width: 17px;
+      height: 17px;
+      display: grid;
+      place-items: center;
+      flex: none;
+      border: 1px solid var(--muted);
+      border-radius: 50%;
+      color: var(--on-accent);
+    }
+
+    .choice-mark .glyph { width: 12px; height: 12px; visibility: hidden; }
+    .choice[aria-pressed="true"] .choice-mark { border-color: var(--accent); background: var(--accent); }
+    .choice[aria-pressed="true"] .choice-mark .glyph { visibility: visible; }
+
+    .phone-footer {
+      position: relative;
+      padding: 12px 20px 17px;
+      border-top: 1px solid var(--line);
+      background: var(--bg);
+    }
+
+    .phone .ask, .phone .send {
+      min-height: 48px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .phone .ask { width: 100%; }
+    .phone .ask:hover, .phone .send:hover { background: color-mix(in srgb, var(--accent), white 18%); }
+    .phone .ask:active, .phone .send:active { transform: translateY(1px); }
+    .phone .send:disabled { opacity: .55; cursor: default; }
+    .phone .notice {
+      position: absolute;
+      z-index: 1;
+      inset: auto 20px calc(100% + 8px);
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .phone .notice:empty { opacity: 0; pointer-events: none; }
+    .compose-overlay {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      display: grid;
+      align-items: end;
+      background: #0009;
+    }
+
+    .compose-overlay[hidden] { display: none; }
+    .compose-sheet { padding: 17px 20px 21px; border: 1px solid var(--line); border-radius: 17px 17px 0 0; background: var(--surface); }
+    .compose-sheet header { display: flex; justify-content: space-between; align-items: center; }
+    .compose-sheet .close {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+
+    .compose-sheet textarea, .inline-compose input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 16px;
+    }
+
+    .compose-sheet textarea { display: block; margin: 8px 0 12px; padding: 11px; resize: vertical; }
+    .compose-sheet .send { width: 100%; }
+
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .stage .brand { font-size: 33px; }
+    .stage .label { font-size: 23px; }
+    .stage .glyph { width: 26px; height: 26px; }
+    .stage h1 { letter-spacing: -.065em; line-height: .99; }
+    .stage-question p { overflow-wrap: anywhere; }
+    .stage-votes { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stage-panel-title { font-size: 38px; line-height: 1.03; letter-spacing: -.045em; }
+    .stage-poll-question { font-size: 49px; font-weight: 750; letter-spacing: -.048em; line-height: 1.06; }
+    .stage-results { display: grid; gap: 22px; }
+    .result-label { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin-bottom: 8px; }
+    .result-label span { font-size: 31px; line-height: 1.15; font-weight: 650; }
+    .result-label strong { font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+    .bar-track { display: block; height: 13px; overflow: hidden; border-radius: 99px; background: var(--line); }
+    .bar-fill { display: block; width: var(--fill); height: 100%; border-radius: inherit; background: var(--accent); transition: width .25s ease; }
+    .stage-poll-total { color: var(--muted); font-size: 24px; }
+    .join-code { font: 800 89px/.98 var(--mono); white-space: nowrap; letter-spacing: -.075em; }
+    .join-url { font-size: 29px; font-weight: 670; white-space: nowrap; }
+
+    .after-hours .phone { background: linear-gradient(148deg, #1b1527, var(--bg) 39%); }
+    .after-hours .phone .ask { border-radius: 99px; }
+    .after-hours .stage {
+      padding: 60px 72px 55px;
+      background: radial-gradient(ellipse at 85% -24%, #3d285f 0%, transparent 53%), var(--bg);
+    }
+
+    .night-top { display: flex; align-items: end; justify-content: space-between; gap: 40px; margin-bottom: 38px; }
+    .night-title .brand { margin-bottom: 22px; }
+    .night-title h1 { font-size: 104px; }
+    .night-join {
+      flex: 0 0 475px;
+      padding: 22px 27px 24px;
+      border-radius: 22px;
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .night-join .label { color: inherit; }
+    .night-join .join-code { margin: 8px 0; }
+    .night-board { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.33fr 1fr; gap: 23px; }
+    .night-panel { min-width: 0; padding: 28px 31px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
+    .night-panel .stage-panel-title { margin-bottom: 20px; }
+    .night-panel .stage-question {
+      min-height: 124px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 122px;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 13px 12px 22px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--bg);
+    }
+
+    .night-panel .stage-question + .stage-question { margin-top: 11px; }
+    .night-panel .stage-question p { font-size: 40px; line-height: 1.12; font-weight: 680; letter-spacing: -.045em; }
+    .night-panel .stage-votes { justify-content: center; min-height: 73px; border-radius: 9px; background: var(--subtle); font-size: 42px; }
+    .night-panel .stage-question:first-child {
+      min-height: 144px;
+      border-color: #a58bd1;
+      background: #322544;
+      box-shadow: inset 4px 0 0 var(--accent);
+    }
+
+    .night-panel .stage-question:first-child p { font-size: 48px; font-weight: 750; }
+    .night-panel .stage-question:first-child .stage-votes { background: #48345f; }
+    .night-panel .stage-poll-question { margin-bottom: 22px; }
+    .night-panel .stage-poll-total { margin-top: 23px; }
+    .night-panel .stage-result:nth-child(2) .bar-fill { background: #b398ed; }
+    .night-panel .stage-result:nth-child(3) .bar-fill { background: #9d86cd; }
+    .night-footer { margin-top: 23px; }
+    .night-footer .online { color: var(--accent); font-size: 27px; font-weight: 700; }
+
+    .signal .label { font-family: var(--mono); letter-spacing: .055em; }
+    .signal .phone { border-radius: 12px; }
+    .signal .phone-bar .live, .signal .phone .ask, .signal .phone .vote,
+    .signal .phone-question, .signal .phone .choice { border-radius: 4px; }
+    .signal .phone-scroll { padding-top: 20px; }
+    .signal .phone-event { margin-bottom: 16px; }
+    .signal .phone-event h1 { font-size: 38px; letter-spacing: -.065em; }
+    .signal .phone-poll { margin: 0 0 17px; border-radius: 6px; border-color: #6e934d; }
+    .signal .phone-poll h2 { font-size: 20px; margin: 6px 0 9px; }
+    .signal .choice { justify-content: flex-start; font-family: var(--mono); }
+    .signal .choice-mark { margin-left: auto; border-radius: 3px; }
+    .choice-key { color: var(--accent); font: 750 12px/1 var(--mono); }
+    .signal .phone-question { flex-direction: row-reverse; justify-content: flex-end; padding: 3px 9px 3px 3px; min-height: 52px; }
+    .signal .phone-question { position: relative; }
+    .signal .vote { font-family: var(--mono); }
+    .signal .vote::after { content: ""; position: absolute; inset: 0; }
+    .signal .phone .ask { justify-content: space-between; }
+
+    .signal .stage {
+      display: grid;
+      grid-template-columns: 426px minmax(0, 1fr);
+      gap: 51px;
+      padding: 55px 58px;
+    }
+
+    .signal-rail {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 33px 26px 28px;
+      border: 1px solid #60804c;
+      background:
+        linear-gradient(#8ebf681b 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(90deg, #8ebf681b 1px, transparent 1px) 0 0 / 28px 28px,
+        #18281d;
+    }
+
+    .signal-rail .brand { font: 800 31px/1 var(--mono); letter-spacing: -.07em; }
+    .signal-join { margin-top: 147px; padding: 20px 0 26px; border-block: 2px solid #719057; }
+    .signal-join .join-code { color: var(--accent); font-size: 77px; margin: 13px 0; }
+    .signal-join .join-url { font: 650 24px/1.1 var(--mono); letter-spacing: -.04em; }
+    .signal-online { margin-top: auto; }
+    .signal-online strong { display: block; margin-bottom: 5px; color: var(--accent); font: 750 87px/.92 var(--mono); letter-spacing: -.09em; }
+    .signal-online .online { font: 650 24px/1.2 var(--mono); }
+    .signal-content { display: flex; flex-direction: column; min-width: 0; padding-top: 10px; }
+    .signal-content h1 { margin: 10px 0 33px; font-size: 96px; }
+    .signal-board { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.02fr 1fr; gap: 31px; }
+    .signal-panel { min-width: 0; border-top: 3px solid var(--line); padding-top: 20px; }
+    .signal-panel.poll { border-top-color: var(--accent); }
+    .signal-panel .stage-panel-title { margin-bottom: 20px; }
+    .signal-panel.poll .stage-panel-title { color: var(--accent); }
+    .signal-panel .stage-poll-question { margin-bottom: 30px; font-size: 57px; }
+    .signal-panel .stage-results { gap: 21px; }
+    .signal-panel .result-label { margin-bottom: 10px; }
+    .signal-panel .result-label strong { color: var(--accent); font-family: var(--mono); }
+    .signal-panel .bar-track {
+      height: 32px;
+      border-radius: 0;
+      background: repeating-linear-gradient(90deg, #2d4036 0 1px, #1d2b25 1px 10%);
+    }
+
+    .signal-panel .stage-poll-total { margin-top: 26px; font-family: var(--mono); font-size: 23px; }
+    .signal-panel .stage-question {
+      display: grid;
+      grid-template-columns: 93px minmax(0, 1fr);
+      align-items: center;
+      min-height: 145px;
+      gap: 20px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .signal-panel .stage-question p { font-size: 37px; font-weight: 700; line-height: 1.12; letter-spacing: -.04em; }
+    .signal-panel .stage-votes {
+      grid-column: 1;
+      grid-row: 1;
+      display: grid;
+      place-items: center;
+      gap: 4px;
+      min-height: 88px;
+      padding: 9px 0;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font: 700 41px/.9 var(--mono);
+    }
+
+    .paper .phone-bar { padding-inline: 22px; }
+    .paper .phone-bar .live { background: transparent; padding-right: 0; }
+    .paper .phone-scroll { padding: 23px 22px 20px; }
+    .paper .phone-event { margin-bottom: 23px; }
+    .paper .phone-event h1 { font: 400 49px/.95 var(--serif); letter-spacing: -.055em; }
+    .paper .phone-section-head { margin-bottom: 3px; }
+    .paper .phone-title { font: 400 24px/1.05 var(--serif); letter-spacing: -.035em; }
+    .paper .phone-questions { gap: 0; }
+    .paper .phone-question { min-height: 60px; padding: 4px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+    .paper .phone-question:first-child p { font: 400 19px/1.08 var(--serif); }
+    .paper .phone .vote { border-radius: 99px; }
+    .paper .phone-poll { margin-top: 22px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+    .paper .phone-poll h2 { font: 400 22px/1.04 var(--serif); margin: 5px 0 9px; }
+    .paper .phone .choice { min-height: 48px; border-radius: 0; border-width: 0 0 1px; padding: 0 2px 0 0; }
+    .paper .phone .choice[aria-pressed="true"] { padding-inline: 8px; }
+    .paper .phone-footer { padding-inline: 22px; }
+    .inline-compose { display: grid; grid-template-columns: minmax(0, 1fr) 49px; gap: 7px; }
+    .inline-compose input { padding: 0 11px; background: var(--surface); }
+    .inline-compose input::placeholder { color: var(--muted); opacity: 1; }
+    .inline-compose .send { padding: 0; }
+
+    .paper .stage {
+      --bg: #f7eddf;
+      --surface: #f0e2d0;
+      --line: #cbb4a3;
+      --ink: #30211d;
+      --muted: #674e46;
+      --accent: #94382f;
+      padding: 53px 72px 0;
+      color: var(--ink);
+    }
+
+    .paper-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+    .paper-top .online { color: var(--accent); font-size: 28px; font-weight: 750; }
+    .paper-event { padding: 25px 0 27px; border-bottom: 2px solid var(--ink); }
+    .paper-event h1 { margin-top: 7px; font: 400 105px/.96 var(--serif); letter-spacing: -.055em; }
+    .paper-board { flex: 1; display: grid; grid-template-columns: 1.29fr 1fr; gap: 40px; min-height: 0; padding-block: 26px 23px; }
+    .paper-poll { min-width: 0; padding-left: 39px; border-left: 1px solid var(--line); }
+    .paper-board .stage-panel-title { color: var(--accent); font-size: 30px; }
+    .paper-board .stage-question {
+      min-height: 89px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px;
+      align-items: center;
+      gap: 15px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .paper-board .stage-question:first-child { min-height: 190px; }
+    .paper-board .stage-question p { font-size: 33px; font-weight: 650; letter-spacing: -.035em; line-height: 1.12; }
+    .paper-board .stage-question:first-child p { font: 400 62px/1.01 var(--serif); letter-spacing: -.045em; }
+    .paper-board .stage-votes { justify-self: end; font-size: 36px; }
+    .paper-board .stage-question:first-child .stage-votes { font: 400 63px/.96 var(--serif); letter-spacing: -.07em; }
+    .paper-board .stage-poll-question { margin: 14px 0 19px; font: 400 54px/.99 var(--serif); letter-spacing: -.045em; }
+    .paper-board .stage-results { gap: 14px; }
+    .paper-board .bar-track { border-radius: 0; height: 10px; background: #dfcdbb; }
+    .paper-board .stage-poll-total { margin-top: 16px; }
+    .paper-join {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 40px;
+      min-height: 130px;
+      margin-inline: -72px;
+      padding: 13px 72px;
+      background: #812d27;
+      color: #fff3e6;
+    }
+
+    .paper-join .label { color: inherit; }
+    .paper-join .join-code { font-size: 72px; }
+    .paper-join .join-url { font-size: 37px; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pair :is(button, input, textarea, .bar-fill) { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+    <symbol id="art-up" viewBox="0 0 24 24"><path d="m6 11 6-6 6 6M12 5v14"/></symbol>
+    <symbol id="art-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="art-right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="art-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+    <symbol id="art-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <design-document theme="dark">
+    <design-round marker="1">
+      <design-header>Hands Up · Audience and presenter</design-header>
+      <design-note>
+        Three directions share one mock event. Try asking a question, upvoting, or voting in the poll on each phone.
+        <span class="canvas-links">
+          <design-link marker="1a">After Hours · Chosen direction</design-link>
+          <design-link marker="1b">Signal Board</design-link>
+          <design-link marker="1c">Paper &amp; Ink</design-link>
+        </span>
+      </design-note>
+      <design-options>
+        <design-option marker="1a">
+          <design-header>After Hours <span class="chosen-direction">Chosen direction</span></design-header>
+          <design-card class="pair after-hours">
+            <figure>
+              <figcaption class="frame-caption" id="after-hours-phone-caption"><span>Audience</span><small>390 × 844</small></figcaption>
+              <article class="phone" aria-labelledby="after-hours-phone-caption">
+                <header class="phone-bar" :inert="composerOpen">
+                  <span class="brand"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>Hands Up</span>
+                  <span class="live">Live</span>
+                </header>
+                <div class="phone-scroll" :inert="composerOpen">
+                  <header class="phone-event">
+                    <p class="label">Fieldwork Design Meetup</p>
+                    <h1>Designing for<br>Real Life</h1>
+                  </header>
+                  <section aria-labelledby="after-hours-mobile-questions">
+                    <div class="phone-section-head">
+                      <h2 class="phone-title" id="after-hours-mobile-questions">Top questions</h2>
+                      <small>Most votes</small>
+                    </div>
+                    <ol class="phone-questions">
+                      <li class="phone-question">
+                        <p v-preview-text="rankedQuestions[0].text">How do you test for edge cases early?</p>
+                        <button class="vote" type="button" aria-pressed="false"
+                          aria-label="28 votes for: How do you test for edge cases early?"
+                          v-bind="{ 'aria-pressed': rankedQuestions[0].upvoted, 'aria-label': rankedQuestions[0].votes + ' votes for: ' + rankedQuestions[0].text }"
+                          @click="toggleUpvote(rankedQuestions[0])">
+                          <svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[0].votes">28</span>
+                        </button>
+                      </li>
+                      <li class="phone-question">
+                        <p v-preview-text="rankedQuestions[1].text">What makes a prototype good enough?</p>
+                        <button class="vote" type="button" aria-pressed="false"
+                          aria-label="19 votes for: What makes a prototype good enough?"
+                          v-bind="{ 'aria-pressed': rankedQuestions[1].upvoted, 'aria-label': rankedQuestions[1].votes + ' votes for: ' + rankedQuestions[1].text }"
+                          @click="toggleUpvote(rankedQuestions[1])">
+                          <svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[1].votes">19</span>
+                        </button>
+                      </li>
+                      <li class="phone-question">
+                        <p v-preview-text="rankedQuestions[2].text">How do you recruit outside your bubble?</p>
+                        <button class="vote" type="button" aria-pressed="false"
+                          aria-label="12 votes for: How do you recruit outside your bubble?"
+                          v-bind="{ 'aria-pressed': rankedQuestions[2].upvoted, 'aria-label': rankedQuestions[2].votes + ' votes for: ' + rankedQuestions[2].text }"
+                          @click="toggleUpvote(rankedQuestions[2])">
+                          <svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[2].votes">12</span>
+                        </button>
+                      </li>
+                      <template v-for="question in rankedQuestions.slice(3)" :key="question.id">
+                        <li class="phone-question">
+                          <p v-preview-text="question.text"></p>
+                          <button class="vote" type="button" aria-pressed="false"
+                            aria-label=" votes for: "
+                            v-bind="{ 'aria-pressed': question.upvoted, 'aria-label': question.votes + ' votes for: ' + question.text }"
+                            @click="toggleUpvote(question)">
+                            <svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="question.votes"></span>
+                          </button>
+                        </li>
+                      </template>
+                    </ol>
+                  </section>
+                  <section class="phone-poll" aria-labelledby="after-hours-mobile-poll">
+                    <div class="poll-meta">
+                      <p class="label">Live poll</p>
+                      <span class="poll-feedback" role="status" v-preview-text="selectedPoll === null ? '' : 'Vote recorded'"></span>
+                    </div>
+                    <h2 id="after-hours-mobile-poll">Where do you start a new project?</h2>
+                    <div class="poll-choices">
+                      <button class="choice" type="button" aria-pressed="false" v-bind="{ 'aria-pressed': selectedPoll === 0 }" @click="selectPoll(0)">
+                        <span>Interviews</span>
+                        <span class="choice-mark"><svg class="glyph" aria-hidden="true"><use href="#art-check"></use></svg></span>
+                      </button>
+                      <button class="choice" type="button" aria-pressed="false" v-bind="{ 'aria-pressed': selectedPoll === 1 }" @click="selectPoll(1)">
+                        <span>Prototyping</span>
+                        <span class="choice-mark"><svg class="glyph" aria-hidden="true"><use href="#art-check"></use></svg></span>
+                      </button>
+                      <button class="choice" type="button" aria-pressed="false" v-bind="{ 'aria-pressed': selectedPoll === 2 }" @click="selectPoll(2)">
+                        <span>Desk research</span>
+                        <span class="choice-mark"><svg class="glyph" aria-hidden="true"><use href="#art-check"></use></svg></span>
+                      </button>
+                    </div>
+                  </section>
+                </div>
+                <footer class="phone-footer" :inert="composerOpen">
+                  <p class="notice" role="status" v-preview-text="notice"></p>
+                  <button class="ask" type="button" id="after-hours-ask" ref="ask" aria-haspopup="dialog" aria-controls="after-hours-composer" @click="openComposer"><svg class="glyph" aria-hidden="true"><use href="#art-plus"></use></svg><span>Ask a question</span></button>
+                </footer>
+                <div class="compose-overlay" hidden v-bind="{ hidden: !composerOpen }" @click.self="closeComposer">
+                  <section id="after-hours-composer" class="compose-sheet" role="dialog" aria-modal="true" aria-labelledby="after-hours-compose-title" @keydown.esc.stop="closeComposer" @keydown.tab="keepFocus">
+                    <header>
+                      <h2 class="phone-title" id="after-hours-compose-title">Ask a question</h2>
+                      <button class="close" type="button" aria-label="Close question composer" @click="closeComposer"><svg class="glyph" aria-hidden="true"><use href="#art-close"></use></svg></button>
+                    </header>
+                    <form id="after-hours-question-form" @submit.prevent="sendQuestion">
+                      <label class="sr-only" for="after-hours-draft">Your question</label>
+                      <textarea id="after-hours-draft" ref="draft" v-model="draft" placeholder="What would you like to ask?" rows="3" maxlength="160" required></textarea>
+                      <button class="send" type="submit" :disabled="!draft.trim()">Send question <svg class="glyph" aria-hidden="true"><use href="#art-right"></use></svg></button>
+                    </form>
+                  </section>
+                </div>
+              </article>
+            </figure>
+            <figure>
+              <figcaption class="frame-caption" id="after-hours-stage-caption"><span>Presenter</span><small>1920 × 1080</small></figcaption>
+              <article class="stage" aria-labelledby="after-hours-stage-caption">
+                <header class="night-top">
+                  <div class="night-title">
+                    <span class="brand"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>Hands Up</span>
+                    <h1>Designing for Real Life</h1>
+                  </div>
+                  <section class="night-join" aria-label="Join the session">
+                    <p class="label">Join with code</p>
+                    <p class="join-code">FLD 204</p>
+                    <p class="join-url">handsup.example/e/FLD204</p>
+                  </section>
+                </header>
+                <div class="night-board">
+                  <section class="night-panel" aria-labelledby="after-hours-stage-questions">
+                    <h2 class="stage-panel-title" id="after-hours-stage-questions">Top questions</h2>
+                    <ol>
+                      <li class="stage-question">
+                        <p v-preview-text="rankedQuestions[0].text">How do you test for edge cases early?</p>
+                        <span class="stage-votes"><svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[0].votes">28</span><span class="sr-only"> votes</span></span>
+                      </li>
+                      <li class="stage-question">
+                        <p v-preview-text="rankedQuestions[1].text">What makes a prototype good enough?</p>
+                        <span class="stage-votes"><svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[1].votes">19</span><span class="sr-only"> votes</span></span>
+                      </li>
+                      <li class="stage-question">
+                        <p v-preview-text="rankedQuestions[2].text">How do you recruit outside your bubble?</p>
+                        <span class="stage-votes"><svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[2].votes">12</span><span class="sr-only"> votes</span></span>
+                      </li>
+                    </ol>
+                  </section>
+                  <section class="night-panel" aria-labelledby="after-hours-stage-poll">
+                    <h2 class="stage-panel-title" id="after-hours-stage-poll">Live poll</h2>
+                    <p class="stage-poll-question">Where do you start a new project?</p>
+                    <ul class="stage-results">
+                      <li class="stage-result">
+                        <div class="result-label"><span>Interviews</span><strong v-preview-text="percentages[0] + '%'">48%</strong></div>
+                        <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--fill: 48%" :style="{ '--fill': percentages[0] + '%' }"></span></span>
+                      </li>
+                      <li class="stage-result">
+                        <div class="result-label"><span>Prototyping</span><strong v-preview-text="percentages[1] + '%'">32%</strong></div>
+                        <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--fill: 32%" :style="{ '--fill': percentages[1] + '%' }"></span></span>
+                      </li>
+                      <li class="stage-result">
+                        <div class="result-label"><span>Desk research</span><strong v-preview-text="percentages[2] + '%'">20%</strong></div>
+                        <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--fill: 20%" :style="{ '--fill': percentages[2] + '%' }"></span></span>
+                      </li>
+                    </ul>
+                    <p class="stage-poll-total" v-preview-text="pollTotal + ' votes'">75 votes</p>
+                  </section>
+                </div>
+                <footer class="night-footer"><p class="online">128 online</p></footer>
+              </article>
+            </figure>
+          </design-card>
+          <design-note>A low-glare violet layout leads with questions, with the poll alongside them on stage and the join code in a high-contrast tile.</design-note>
+        </design-option>
+        <design-option marker="1b">
+          <design-header>Signal Board</design-header>
+          <design-card class="pair signal">
+            <figure>
+              <figcaption class="frame-caption" id="signal-phone-caption"><span>Audience</span><small>390 × 844</small></figcaption>
+              <article class="phone" aria-labelledby="signal-phone-caption">
+                <header class="phone-bar" :inert="composerOpen">
+                  <span class="brand"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>Hands Up</span>
+                  <span class="live">Live</span>
+                </header>
+                <div class="phone-scroll" :inert="composerOpen">
+                  <header class="phone-event">
+                    <p class="label">Fieldwork Design Meetup</p>
+                    <h1>Designing for<br>Real Life</h1>
+                  </header>
+                  <section class="phone-poll" aria-labelledby="signal-mobile-poll">
+                    <div class="poll-meta">
+                      <p class="label">Live poll</p>
+                      <span class="poll-feedback" role="status" v-preview-text="selectedPoll === null ? '' : 'Vote recorded'"></span>
+                    </div>
+                    <h2 id="signal-mobile-poll">Where do you start a new project?</h2>
+                    <div class="poll-choices">
+                      <button class="choice" type="button" aria-pressed="false" v-bind="{ 'aria-pressed': selectedPoll === 0 }" @click="selectPoll(0)">
+                        <span class="choice-key" aria-hidden="true">A</span><span>Interviews</span>
+                        <span class="choice-mark"><svg class="glyph" aria-hidden="true"><use href="#art-check"></use></svg></span>
+                      </button>
+                      <button class="choice" type="button" aria-pressed="false" v-bind="{ 'aria-pressed': selectedPoll === 1 }" @click="selectPoll(1)">
+                        <span class="choice-key" aria-hidden="true">B</span><span>Prototyping</span>
+                        <span class="choice-mark"><svg class="glyph" aria-hidden="true"><use href="#art-check"></use></svg></span>
+                      </button>
+                      <button class="choice" type="button" aria-pressed="false" v-bind="{ 'aria-pressed': selectedPoll === 2 }" @click="selectPoll(2)">
+                        <span class="choice-key" aria-hidden="true">C</span><span>Desk research</span>
+                        <span class="choice-mark"><svg class="glyph" aria-hidden="true"><use href="#art-check"></use></svg></span>
+                      </button>
+                    </div>
+                  </section>
+                  <section aria-labelledby="signal-mobile-questions">
+                    <div class="phone-section-head">
+                      <h2 class="phone-title" id="signal-mobile-questions">Top questions</h2>
+                      <small>Most votes</small>
+                    </div>
+                    <ol class="phone-questions">
+                      <li class="phone-question">
+                        <p v-preview-text="rankedQuestions[0].text">How do you test for edge cases early?</p>
+                        <button class="vote" type="button" aria-pressed="false"
+                          aria-label="28 votes for: How do you test for edge cases early?"
+                          v-bind="{ 'aria-pressed': rankedQuestions[0].upvoted, 'aria-label': rankedQuestions[0].votes + ' votes for: ' + rankedQuestions[0].text }"
+                          @click="toggleUpvote(rankedQuestions[0])">
+                          <svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[0].votes">28</span>
+                        </button>
+                      </li>
+                      <li class="phone-question">
+                        <p v-preview-text="rankedQuestions[1].text">What makes a prototype good enough?</p>
+                        <button class="vote" type="button" aria-pressed="false"
+                          aria-label="19 votes for: What makes a prototype good enough?"
+                          v-bind="{ 'aria-pressed': rankedQuestions[1].upvoted, 'aria-label': rankedQuestions[1].votes + ' votes for: ' + rankedQuestions[1].text }"
+                          @click="toggleUpvote(rankedQuestions[1])">
+                          <svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[1].votes">19</span>
+                        </button>
+                      </li>
+                      <li class="phone-question">
+                        <p v-preview-text="rankedQuestions[2].text">How do you recruit outside your bubble?</p>
+                        <button class="vote" type="button" aria-pressed="false"
+                          aria-label="12 votes for: How do you recruit outside your bubble?"
+                          v-bind="{ 'aria-pressed': rankedQuestions[2].upvoted, 'aria-label': rankedQuestions[2].votes + ' votes for: ' + rankedQuestions[2].text }"
+                          @click="toggleUpvote(rankedQuestions[2])">
+                          <svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[2].votes">12</span>
+                        </button>
+                      </li>
+                      <template v-for="question in rankedQuestions.slice(3)" :key="question.id">
+                        <li class="phone-question">
+                          <p v-preview-text="question.text"></p>
+                          <button class="vote" type="button" aria-pressed="false"
+                            aria-label=" votes for: "
+                            v-bind="{ 'aria-pressed': question.upvoted, 'aria-label': question.votes + ' votes for: ' + question.text }"
+                            @click="toggleUpvote(question)">
+                            <svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="question.votes"></span>
+                          </button>
+                        </li>
+                      </template>
+                    </ol>
+                  </section>
+                </div>
+                <footer class="phone-footer" :inert="composerOpen">
+                  <p class="notice" role="status" v-preview-text="notice"></p>
+                  <button class="ask" type="button" id="signal-ask" ref="ask" aria-haspopup="dialog" aria-controls="signal-composer" @click="openComposer"><span>Ask a question</span><svg class="glyph" aria-hidden="true"><use href="#art-right"></use></svg></button>
+                </footer>
+                <div class="compose-overlay" hidden v-bind="{ hidden: !composerOpen }" @click.self="closeComposer">
+                  <section id="signal-composer" class="compose-sheet" role="dialog" aria-modal="true" aria-labelledby="signal-compose-title" @keydown.esc.stop="closeComposer" @keydown.tab="keepFocus">
+                    <header>
+                      <h2 class="phone-title" id="signal-compose-title">Ask a question</h2>
+                      <button class="close" type="button" aria-label="Close question composer" @click="closeComposer"><svg class="glyph" aria-hidden="true"><use href="#art-close"></use></svg></button>
+                    </header>
+                    <form id="signal-question-form" @submit.prevent="sendQuestion">
+                      <label class="sr-only" for="signal-draft">Your question</label>
+                      <textarea id="signal-draft" ref="draft" v-model="draft" placeholder="What would you like to ask?" rows="3" maxlength="160" required></textarea>
+                      <button class="send" type="submit" :disabled="!draft.trim()">Send question <svg class="glyph" aria-hidden="true"><use href="#art-right"></use></svg></button>
+                    </form>
+                  </section>
+                </div>
+              </article>
+            </figure>
+            <figure>
+              <figcaption class="frame-caption" id="signal-stage-caption"><span>Presenter</span><small>1920 × 1080</small></figcaption>
+              <article class="stage" aria-labelledby="signal-stage-caption">
+                <aside class="signal-rail" aria-label="Joining and attendance">
+                  <span class="brand"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>Hands Up</span>
+                  <section class="signal-join" aria-label="Join the session">
+                    <p class="label">Join with code</p>
+                    <p class="join-code">FLD 204</p>
+                    <p class="join-url">handsup.example/e/FLD204</p>
+                  </section>
+                  <p class="signal-online"><strong>128</strong><span class="online">Online now</span></p>
+                </aside>
+                <div class="signal-content">
+                  <header>
+                    <p class="label">Fieldwork Design Meetup</p>
+                    <h1>Designing for Real Life</h1>
+                  </header>
+                  <div class="signal-board">
+                    <section class="signal-panel poll" aria-labelledby="signal-stage-poll">
+                      <h2 class="stage-panel-title" id="signal-stage-poll">Live poll</h2>
+                      <p class="stage-poll-question">Where do you start a new project?</p>
+                      <ul class="stage-results">
+                        <li class="stage-result">
+                          <div class="result-label"><span>Interviews</span><strong v-preview-text="percentages[0] + '%'">48%</strong></div>
+                          <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--fill: 48%" :style="{ '--fill': percentages[0] + '%' }"></span></span>
+                        </li>
+                        <li class="stage-result">
+                          <div class="result-label"><span>Prototyping</span><strong v-preview-text="percentages[1] + '%'">32%</strong></div>
+                          <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--fill: 32%" :style="{ '--fill': percentages[1] + '%' }"></span></span>
+                        </li>
+                        <li class="stage-result">
+                          <div class="result-label"><span>Desk research</span><strong v-preview-text="percentages[2] + '%'">20%</strong></div>
+                          <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--fill: 20%" :style="{ '--fill': percentages[2] + '%' }"></span></span>
+                        </li>
+                      </ul>
+                      <p class="stage-poll-total" v-preview-text="pollTotal + ' votes'">75 votes</p>
+                    </section>
+                    <section class="signal-panel" aria-labelledby="signal-stage-questions">
+                      <h2 class="stage-panel-title" id="signal-stage-questions">Top questions</h2>
+                      <ol>
+                        <li class="stage-question">
+                          <p v-preview-text="rankedQuestions[0].text">How do you test for edge cases early?</p>
+                          <span class="stage-votes"><svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[0].votes">28</span><span class="sr-only"> votes</span></span>
+                        </li>
+                        <li class="stage-question">
+                          <p v-preview-text="rankedQuestions[1].text">What makes a prototype good enough?</p>
+                          <span class="stage-votes"><svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[1].votes">19</span><span class="sr-only"> votes</span></span>
+                        </li>
+                        <li class="stage-question">
+                          <p v-preview-text="rankedQuestions[2].text">How do you recruit outside your bubble?</p>
+                          <span class="stage-votes"><svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[2].votes">12</span><span class="sr-only"> votes</span></span>
+                        </li>
+                      </ol>
+                    </section>
+                  </div>
+                </div>
+              </article>
+            </figure>
+          </design-card>
+          <design-note>The open poll gets first position on both screens. The projector keeps the join details and online count in a permanent left column.</design-note>
+        </design-option>
+        <design-option marker="1c">
+          <design-header>Paper &amp; Ink</design-header>
+          <design-card class="pair paper">
+            <figure>
+              <figcaption class="frame-caption" id="paper-phone-caption"><span>Audience</span><small>390 × 844</small></figcaption>
+              <article class="phone" aria-labelledby="paper-phone-caption">
+                <header class="phone-bar" :inert="composerOpen">
+                  <span class="brand"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>Hands Up</span>
+                  <span class="live">Live</span>
+                </header>
+                <div class="phone-scroll" :inert="composerOpen">
+                  <header class="phone-event">
+                    <p class="label">Fieldwork Design Meetup</p>
+                    <h1>Designing for<br>Real Life</h1>
+                  </header>
+                  <section aria-labelledby="paper-mobile-questions">
+                    <div class="phone-section-head">
+                      <h2 class="phone-title" id="paper-mobile-questions">Top questions</h2>
+                      <small>Most votes</small>
+                    </div>
+                    <ol class="phone-questions">
+                      <li class="phone-question">
+                        <p v-preview-text="rankedQuestions[0].text">How do you test for edge cases early?</p>
+                        <button class="vote" type="button" aria-pressed="false"
+                          aria-label="28 votes for: How do you test for edge cases early?"
+                          v-bind="{ 'aria-pressed': rankedQuestions[0].upvoted, 'aria-label': rankedQuestions[0].votes + ' votes for: ' + rankedQuestions[0].text }"
+                          @click="toggleUpvote(rankedQuestions[0])">
+                          <svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[0].votes">28</span>
+                        </button>
+                      </li>
+                      <li class="phone-question">
+                        <p v-preview-text="rankedQuestions[1].text">What makes a prototype good enough?</p>
+                        <button class="vote" type="button" aria-pressed="false"
+                          aria-label="19 votes for: What makes a prototype good enough?"
+                          v-bind="{ 'aria-pressed': rankedQuestions[1].upvoted, 'aria-label': rankedQuestions[1].votes + ' votes for: ' + rankedQuestions[1].text }"
+                          @click="toggleUpvote(rankedQuestions[1])">
+                          <svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[1].votes">19</span>
+                        </button>
+                      </li>
+                      <li class="phone-question">
+                        <p v-preview-text="rankedQuestions[2].text">How do you recruit outside your bubble?</p>
+                        <button class="vote" type="button" aria-pressed="false"
+                          aria-label="12 votes for: How do you recruit outside your bubble?"
+                          v-bind="{ 'aria-pressed': rankedQuestions[2].upvoted, 'aria-label': rankedQuestions[2].votes + ' votes for: ' + rankedQuestions[2].text }"
+                          @click="toggleUpvote(rankedQuestions[2])">
+                          <svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[2].votes">12</span>
+                        </button>
+                      </li>
+                      <template v-for="question in rankedQuestions.slice(3)" :key="question.id">
+                        <li class="phone-question">
+                          <p v-preview-text="question.text"></p>
+                          <button class="vote" type="button" aria-pressed="false"
+                            aria-label=" votes for: "
+                            v-bind="{ 'aria-pressed': question.upvoted, 'aria-label': question.votes + ' votes for: ' + question.text }"
+                            @click="toggleUpvote(question)">
+                            <svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="question.votes"></span>
+                          </button>
+                        </li>
+                      </template>
+                    </ol>
+                  </section>
+                  <section class="phone-poll" aria-labelledby="paper-mobile-poll">
+                    <div class="poll-meta">
+                      <p class="label">Live poll</p>
+                      <span class="poll-feedback" role="status" v-preview-text="selectedPoll === null ? '' : 'Vote recorded'"></span>
+                    </div>
+                    <h2 id="paper-mobile-poll">Where do you start a new project?</h2>
+                    <div class="poll-choices">
+                      <button class="choice" type="button" aria-pressed="false" v-bind="{ 'aria-pressed': selectedPoll === 0 }" @click="selectPoll(0)">
+                        <span>Interviews</span>
+                        <span class="choice-mark"><svg class="glyph" aria-hidden="true"><use href="#art-check"></use></svg></span>
+                      </button>
+                      <button class="choice" type="button" aria-pressed="false" v-bind="{ 'aria-pressed': selectedPoll === 1 }" @click="selectPoll(1)">
+                        <span>Prototyping</span>
+                        <span class="choice-mark"><svg class="glyph" aria-hidden="true"><use href="#art-check"></use></svg></span>
+                      </button>
+                      <button class="choice" type="button" aria-pressed="false" v-bind="{ 'aria-pressed': selectedPoll === 2 }" @click="selectPoll(2)">
+                        <span>Desk research</span>
+                        <span class="choice-mark"><svg class="glyph" aria-hidden="true"><use href="#art-check"></use></svg></span>
+                      </button>
+                    </div>
+                  </section>
+                </div>
+                <footer class="phone-footer" :inert="composerOpen">
+                  <p class="notice" role="status" v-preview-text="notice"></p>
+                  <form class="inline-compose" id="paper-question-form" @submit.prevent="sendQuestion">
+                    <label class="sr-only" for="paper-draft">Your question</label>
+                    <input id="paper-draft" v-model="draft" type="text" maxlength="160" autocomplete="off" placeholder="Ask a question…" required>
+                    <button class="send" type="submit" aria-label="Send question" :disabled="!draft.trim()"><svg class="glyph" aria-hidden="true"><use href="#art-right"></use></svg></button>
+                  </form>
+                </footer>
+              </article>
+            </figure>
+            <figure>
+              <figcaption class="frame-caption" id="paper-stage-caption"><span>Presenter</span><small>1920 × 1080</small></figcaption>
+              <article class="stage" aria-labelledby="paper-stage-caption">
+                <header>
+                  <div class="paper-top">
+                    <span class="brand"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>Hands Up</span>
+                    <p class="online">128 online</p>
+                  </div>
+                  <div class="paper-event">
+                    <p class="label">Fieldwork Design Meetup</p>
+                    <h1>Designing for Real Life</h1>
+                  </div>
+                </header>
+                <div class="paper-board">
+                  <section class="paper-questions" aria-labelledby="paper-stage-questions">
+                    <h2 class="stage-panel-title" id="paper-stage-questions">Top questions</h2>
+                    <ol>
+                      <li class="stage-question">
+                        <p v-preview-text="rankedQuestions[0].text">How do you test for edge cases early?</p>
+                        <span class="stage-votes"><svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[0].votes">28</span><span class="sr-only"> votes</span></span>
+                      </li>
+                      <li class="stage-question">
+                        <p v-preview-text="rankedQuestions[1].text">What makes a prototype good enough?</p>
+                        <span class="stage-votes"><svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[1].votes">19</span><span class="sr-only"> votes</span></span>
+                      </li>
+                      <li class="stage-question">
+                        <p v-preview-text="rankedQuestions[2].text">How do you recruit outside your bubble?</p>
+                        <span class="stage-votes"><svg class="glyph" aria-hidden="true"><use href="#art-up"></use></svg><span v-preview-text="rankedQuestions[2].votes">12</span><span class="sr-only"> votes</span></span>
+                      </li>
+                    </ol>
+                  </section>
+                  <section class="paper-poll" aria-labelledby="paper-stage-poll">
+                    <h2 class="stage-panel-title" id="paper-stage-poll">Live poll</h2>
+                    <p class="stage-poll-question">Where do you start a new project?</p>
+                    <ul class="stage-results">
+                      <li class="stage-result">
+                        <div class="result-label"><span>Interviews</span><strong v-preview-text="percentages[0] + '%'">48%</strong></div>
+                        <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--fill: 48%" :style="{ '--fill': percentages[0] + '%' }"></span></span>
+                      </li>
+                      <li class="stage-result">
+                        <div class="result-label"><span>Prototyping</span><strong v-preview-text="percentages[1] + '%'">32%</strong></div>
+                        <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--fill: 32%" :style="{ '--fill': percentages[1] + '%' }"></span></span>
+                      </li>
+                      <li class="stage-result">
+                        <div class="result-label"><span>Desk research</span><strong v-preview-text="percentages[2] + '%'">20%</strong></div>
+                        <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--fill: 20%" :style="{ '--fill': percentages[2] + '%' }"></span></span>
+                      </li>
+                    </ul>
+                    <p class="stage-poll-total" v-preview-text="pollTotal + ' votes'">75 votes</p>
+                  </section>
+                </div>
+                <footer class="paper-join" aria-label="Join the session">
+                  <p class="label">Join with code</p>
+                  <p class="join-code">FLD 204</p>
+                  <p class="join-url">handsup.example/e/FLD204</p>
+                </footer>
+              </article>
+            </figure>
+          </design-card>
+          <design-note>A warm, dim phone view pairs with a light editorial projection. The leading question reads like a headline and the join details run across the foot of the screen.</design-note>
+        </design-option>
+      </design-options>
+    </design-round>
+  </design-document>
+
+  <script type="module">
+    import { createApp } from "https://unpkg.com/vue@3.5.47/dist/vue.esm-browser.prod.js";
+
+    const seedQuestions = [
+      { id: 1, text: "How do you test for edge cases early?", votes: 28 },
+      { id: 2, text: "What makes a prototype good enough?", votes: 19 },
+      { id: 3, text: "How do you recruit outside your bubble?", votes: 12 }
+    ];
+    const seedPoll = [36, 24, 15];
+
+    // Keep the mock values visible even before Vue loads.
+    function updatePreviewText(element, { value }) {
+      element.textContent = value;
+    }
+
+    for (const pair of document.querySelectorAll(".pair")) {
+      createApp({
+        data() {
+          return {
+            questions: seedQuestions.map(question => ({ ...question, upvoted: false })),
+            selectedPoll: null,
+            composerOpen: false,
+            draft: "",
+            notice: "",
+            noticeTimer: null
+          };
+        },
+        computed: {
+          rankedQuestions() {
+            return [...this.questions].sort((a, b) => b.votes - a.votes || a.id - b.id);
+          },
+          pollCounts() {
+            return seedPoll.map((votes, index) => votes + Number(this.selectedPoll === index));
+          },
+          pollTotal() {
+            return this.pollCounts.reduce((total, votes) => total + votes, 0);
+          },
+          percentages() {
+            const exact = this.pollCounts.map(votes => 100 * votes / this.pollTotal);
+            const rounded = exact.map(Math.floor);
+            const remaining = 100 - rounded.reduce((total, share) => total + share, 0);
+            const byRemainder = exact.map((share, index) => ({ index, remainder: share - rounded[index] }));
+            byRemainder.sort((a, b) => b.remainder - a.remainder);
+            for (const { index } of byRemainder.slice(0, remaining)) rounded[index] += 1;
+            return rounded;
+          }
+        },
+        methods: {
+          toggleUpvote(question) {
+            question.upvoted = !question.upvoted;
+            question.votes += question.upvoted ? 1 : -1;
+          },
+          selectPoll(index) {
+            this.selectedPoll = index;
+          },
+          openComposer() {
+            this.composerOpen = true;
+            this.$nextTick(() => this.$refs.draft.focus());
+          },
+          closeComposer() {
+            this.composerOpen = false;
+            this.$nextTick(() => this.$refs.ask.focus());
+          },
+          keepFocus(event) {
+            const controls = [...event.currentTarget.querySelectorAll("button:not(:disabled), textarea")];
+            const edge = event.shiftKey ? controls[0] : controls.at(-1);
+            if (document.activeElement === edge) {
+              event.preventDefault();
+              (event.shiftKey ? controls.at(-1) : controls[0]).focus();
+            }
+          },
+          sendQuestion() {
+            const text = this.draft.trim();
+            if (!text) return;
+
+            this.questions.push({ id: this.questions.length + 1, text, votes: 0, upvoted: false });
+            this.draft = "";
+            if (this.composerOpen) this.closeComposer();
+            this.notice = "Question sent";
+            clearTimeout(this.noticeTimer);
+            this.noticeTimer = setTimeout(() => { this.notice = ""; }, 3000);
+          }
+        }
+      }).directive("preview-text", updatePreviewText).mount(pair);
+    }
+  </script>
+</body>
+</html>

@@ -12,6 +12,7 @@ defmodule HandsUp.Application do
       HandsUp.Repo,
       {DNSCluster, query: Application.get_env(:hands_up, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: HandsUp.PubSub},
+      HandsUpWeb.Presence,
       # Start a worker by calling: HandsUp.Worker.start_link(arg)
       # {HandsUp.Worker, arg},
       # Start to serve requests, typically the last entry

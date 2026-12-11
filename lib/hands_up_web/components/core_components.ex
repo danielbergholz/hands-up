@@ -63,23 +63,26 @@ defmodule HandsUpWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class="toast toast-top toast-end z-50 w-80 max-w-[calc(100%-2rem)] sm:w-96"
       {@rest}
     >
       <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
+        "alert flex w-full items-start gap-3 p-3 text-wrap",
         @kind == :info && "alert-info",
         @kind == :error && "alert-error"
       ]}>
-        <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
-        <div>
+        <.icon :if={@kind == :info} name="hero-information-circle" class="mt-3 size-5 shrink-0" />
+        <.icon :if={@kind == :error} name="hero-exclamation-circle" class="mt-3 size-5 shrink-0" />
+        <div class="max-h-[calc(100dvh-4rem)] min-w-0 flex-1 self-center overflow-y-auto [overflow-wrap:anywhere]">
           <p :if={@title} class="font-semibold">{@title}</p>
           <p>{msg}</p>
         </div>
-        <div class="flex-1" />
-        <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
-          <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
+        <button
+          type="button"
+          class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-offset-2"
+          aria-label={gettext("close")}
+        >
+          <.icon name="hero-x-mark" class="size-5" />
         </button>
       </div>
     </div>

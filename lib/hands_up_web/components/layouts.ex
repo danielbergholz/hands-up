@@ -26,6 +26,7 @@ defmodule HandsUpWeb.Layouts do
 
   """
   attr :flash, :map, required: true, doc: "the map of flash messages"
+  attr :view, :atom, values: [:home, :audience, :presenter], default: :home
 
   attr :current_scope, :map,
     default: nil,
@@ -35,22 +36,35 @@ defmodule HandsUpWeb.Layouts do
 
   def app(assigns) do
     ~H"""
-    <header class="navbar px-4 sm:px-6 lg:px-8">
-      <div class="flex-1">
-        <.link navigate={~p"/"} class="flex w-fit items-center gap-2 text-lg font-bold">
-          <span aria-hidden="true">✋</span> Hands Up
-        </.link>
-      </div>
-      <div class="flex-none">
-        <.theme_toggle />
-      </div>
-    </header>
+    <div class="app-shell flex min-h-dvh flex-col">
+      <header class="border-b border-(--color-outline)">
+        <div class={[
+          "mx-auto flex min-h-16 items-center px-5 sm:px-8",
+          @view == :home && "max-w-6xl",
+          @view == :audience && "max-w-xl",
+          @view == :presenter && "max-w-[120rem] xl:px-16"
+        ]}>
+          <.link
+            navigate={~p"/"}
+            class="inline-flex min-h-11 items-center gap-2.5 rounded-lg text-xl font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          >
+            <span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-content">
+              <.icon name="hero-hand-raised-solid" class="size-5" />
+            </span>
+            Hands Up
+          </.link>
+        </div>
+      </header>
 
-    <main class="px-4 py-12 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-4xl">
+      <main class={[
+        "mx-auto w-full px-5 sm:px-8",
+        @view == :home && "max-w-6xl py-10 sm:py-20",
+        @view == :audience && "max-w-xl py-7 sm:py-12",
+        @view == :presenter && "flex max-w-[120rem] flex-1 flex-col py-6 sm:py-9 xl:px-16"
+      ]}>
         {render_slot(@inner_block)}
-      </div>
-    </main>
+      </main>
+    </div>
 
     <.flash_group flash={@flash} />
     """
@@ -101,43 +115,6 @@ defmodule HandsUpWeb.Layouts do
         {gettext("Attempting to reconnect")}
         <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
       </.flash>
-    </div>
-    """
-  end
-
-  @doc """
-  Provides dark vs light theme toggle based on themes defined in app.css.
-
-  See <head> in root.html.heex which applies the theme before page load.
-  """
-  def theme_toggle(assigns) do
-    ~H"""
-    <div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
-      <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 [[data-theme-source=system]_&]:!left-0 transition-[left]" />
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="system"
-      >
-        <.icon name="hero-computer-desktop-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="light"
-      >
-        <.icon name="hero-sun-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="dark"
-      >
-        <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
     </div>
     """
   end
