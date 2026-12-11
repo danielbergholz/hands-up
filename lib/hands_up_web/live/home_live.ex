@@ -54,70 +54,96 @@ defmodule HandsUpWeb.HomeLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
-      <div class="space-y-3 text-center">
-        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">Hands Up</h1>
-        <p class="text-lg text-base-content/70">Live Q&amp;A for talks and meetups.</p>
-      </div>
-
-      <div class="mt-10 grid gap-6 md:grid-cols-2">
-        <section
-          id="create-event"
-          class="rounded-2xl border border-base-300 bg-base-100 p-6 shadow-sm transition hover:shadow-md"
+      <header class="mb-8 max-w-3xl sm:mb-12">
+        <h1
+          id="home-title"
+          class="text-[clamp(2.75rem,8vw,6rem)] leading-[0.98] font-bold tracking-[-0.07em]"
         >
-          <h2 class="text-xl font-semibold">I'm speaking</h2>
-          <p class="mb-4 mt-1 text-sm text-base-content/70">
-            Create an event and share the code with your audience.
-          </p>
-          <.form
-            for={@event_form}
-            id="event-form"
-            phx-change="validate_event"
-            phx-submit="create_event"
-          >
+          Live Q&amp;A
+          <span class="block text-[0.67em] leading-[1.12] tracking-[-0.055em] text-primary">
+            for talks and meetups.
+          </span>
+        </h1>
+      </header>
+
+      <div class="grid gap-4 md:grid-cols-2 md:gap-6">
+        <section id="join-event" aria-labelledby="join-event-title" class="app-panel p-5 sm:p-8">
+          <div class="mb-5 flex items-start gap-3.5">
+            <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-content">
+              <.icon name="hero-arrow-right-end-on-rectangle" class="size-5" />
+            </span>
+            <div>
+              <h2 id="join-event-title" class="text-2xl leading-tight font-bold tracking-tight">
+                Join an event
+              </h2>
+              <p class="mt-1 text-sm text-(color:--color-muted)">
+                Enter the code from the presenter’s screen.
+              </p>
+            </div>
+          </div>
+          <.form for={@join_form} id="join-form" phx-submit="join_event" class="space-y-3">
             <.input
-              field={@event_form[:title]}
+              field={@join_form[:code]}
               type="text"
-              label="Event title"
-              placeholder="Intro to Elixir at Meetup X"
+              label="Join code"
+              maxlength={Events.code_length()}
               autocomplete="off"
-              phx-debounce="300"
+              autocapitalize="characters"
+              spellcheck="false"
+              class="form-input font-mono uppercase tracking-widest"
+              error_class="border-error"
             />
             <.button
-              id="create-event-button"
-              class="btn btn-primary w-full"
-              phx-disable-with="Creating..."
+              id="join-event-button"
+              class="action-button w-full bg-primary text-primary-content hover:bg-primary/90"
+              phx-disable-with="Joining..."
             >
-              Create event
+              Join event <.icon name="hero-arrow-right" class="size-4" />
             </.button>
           </.form>
         </section>
 
         <section
-          id="join-event"
-          class="rounded-2xl border border-base-300 bg-base-100 p-6 shadow-sm transition hover:shadow-md"
+          id="create-event"
+          aria-labelledby="create-event-title"
+          class="app-panel p-5 sm:p-8"
         >
-          <h2 class="text-xl font-semibold">I'm in the audience</h2>
-          <p class="mb-4 mt-1 text-sm text-base-content/70">
-            Type the code shown on the screen.
-          </p>
-          <.form for={@join_form} id="join-form" phx-submit="join_event">
+          <div class="mb-5 flex items-start gap-3.5">
+            <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-base-200 text-primary">
+              <.icon name="hero-presentation-chart-line" class="size-5" />
+            </span>
+            <div>
+              <h2 id="create-event-title" class="text-2xl leading-tight font-bold tracking-tight">
+                Create an event
+              </h2>
+              <p class="mt-1 text-sm text-(color:--color-muted)">
+                Start a session and get a code to share.
+              </p>
+            </div>
+          </div>
+          <.form
+            for={@event_form}
+            id="event-form"
+            phx-change="validate_event"
+            phx-submit="create_event"
+            class="space-y-3"
+          >
             <.input
-              field={@join_form[:code]}
+              field={@event_form[:title]}
               type="text"
-              label="Join code"
-              placeholder="ABC123"
-              maxlength={Events.code_length()}
+              label="Event title"
+              placeholder="Name of your talk or meetup"
               autocomplete="off"
-              autocapitalize="characters"
-              spellcheck="false"
-              class="w-full input font-mono text-lg uppercase tracking-widest"
+              phx-debounce="300"
+              class="form-input"
+              error_class="border-error"
             />
             <.button
-              id="join-event-button"
-              class="btn btn-secondary w-full"
-              phx-disable-with="Joining..."
+              id="create-event-button"
+              class="action-button w-full border border-(--color-outline) bg-base-200 hover:bg-primary/12"
+              phx-disable-with="Creating..."
             >
-              Join
+              Create event <.icon name="hero-plus" class="size-4" />
             </.button>
           </.form>
         </section>

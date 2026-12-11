@@ -18,7 +18,8 @@ defmodule HandsUpWeb.Router do
     pipe_through :browser
 
     live "/", HomeLive
-    live "/e/:code", EventLive
+    live "/e/:code", EventLive, :audience
+    live "/e/:code/present", EventLive, :present
   end
 
   # Other scopes may use custom stacks.
