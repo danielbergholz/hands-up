@@ -4,7 +4,7 @@
 
 Live Q&A and polls for talks, meetups and workshops. The speaker creates an event, the audience joins
 from their phones with a short code, sends questions and upvotes the best ones, and everything updates
-in real time on a presenter screen. Later in the series come live polls, an online count and a
+in real time on a presenter screen with an online count. Later in the series come live polls and a
 moderation queue.
 
 Built with Elixir, Phoenix LiveView and Postgres. The real-time parts use only what ships with
@@ -30,7 +30,8 @@ episode begins:
 
 | Tag | Episode | What the app gains |
 |---|---|---|
-| [`ep-01`](https://github.com/danielbergholz/hands-up/tree/ep-01) | [01. Let's Build a Live Q&A App with Phoenix and AI](https://youtu.be/5YA_Mho86v8) | New Phoenix app with Tidewave, create an event, join it by code |
+| [`ep-01`](https://github.com/danielbergholz/hands-up/tree/ep-01) | [Building a Phoenix app with AI #1: AGENTS.md and the get_docs rule](https://youtu.be/5YA_Mho86v8) | New Phoenix app with Tidewave, create an event, join it by code |
+| [`ep-02`](https://github.com/danielbergholz/hands-up/tree/ep-02) | Building a Phoenix app with AI #2: Design canvas and UI variants (coming soon) | A custom daisyUI theme, the audience page on the phone, the presenter screen with a live online count |
 
 To see the project as it was at the end of an episode: `git checkout ep-01`.
 
